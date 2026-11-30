@@ -2,6 +2,12 @@
 
 Các thay đổi đáng chú ý của DBStudio. File này do `pnpm release` cập nhật.
 
+## v0.2.3 - 2026-11-30
+
+Thay đổi từ v0.2.2.
+
+- feat(data): tìm nhanh tên cột và xem dòng dạng dọc bằng Tab (ade8968)
+
 ## v0.2.2 - 2026-11-23
 
 Thay đổi từ v0.2.1.
