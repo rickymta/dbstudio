@@ -46,6 +46,24 @@ async function openEditMode() {
 }
 
 describe('edit mode', () => {
+  it('opens the selected row vertically with Tab and returns focus with Escape', async () => {
+    const user = userEvent.setup();
+    await openEditMode();
+    await user.dblClick(cell(1, 2));
+    await user.type(screen.getByRole('textbox', { name: 'Value of name' }), 'Edited name{Enter}');
+    await user.click(cell(1, 2));
+    await user.tab();
+
+    const record = screen.getByRole('dialog', { name: 'Row 2' });
+    const search = within(record).getByRole('textbox', { name: 'Search columns' });
+    await user.type(search, 'NAME');
+    expect(within(record).queryByRole('rowheader', { name: 'sku' })).toBeNull();
+    const field = within(record).getByRole('rowheader', { name: 'name' });
+    expect(field.closest('tr')).toHaveTextContent('Edited name');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.getByRole('grid')).toHaveFocus());
+  });
+
   it('edits a cell straight in the grid and offers Save / Cancel under it', async () => {
     const user = userEvent.setup();
     await openEditMode();

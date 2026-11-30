@@ -46,6 +46,20 @@ describe('FilterBar', () => {
     expect(screen.getAllByLabelText('Value')).toHaveLength(1);
   });
 
+  it('finds a column by a partial name and selects it without applying the filter', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<FilterBar tabId={TAB} model={model} />);
+    await user.click(screen.getByRole('button', { name: 'Add condition' }));
+    await user.click(screen.getByRole('button', { name: 'Column' }));
+    const search = screen.getByRole('textbox', { name: 'Search columns' });
+    expect(search).toHaveFocus();
+    await user.type(search, 'TAT');
+    expect(screen.queryByRole('button', { name: 'id' })).toBeNull();
+    await user.keyboard('{Enter}');
+    expect(draftOf().rows[0]?.column).toBe('status');
+    expect(model.applyFilter).not.toHaveBeenCalled();
+  });
+
   it('applies typed values with the Apply button and Enter', async () => {
     const user = userEvent.setup();
     renderWithProviders(<FilterBar tabId={TAB} model={model} />);

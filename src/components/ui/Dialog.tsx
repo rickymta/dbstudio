@@ -15,6 +15,7 @@ interface DialogContentProps {
   footer?: ReactNode;
   children?: ReactNode;
   className?: string;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 /** Centered modal with title, optional description, scrollable body and footer. */
@@ -24,12 +25,14 @@ export function DialogContent({
   footer,
   children,
   className,
+  onCloseAutoFocus,
 }: DialogContentProps) {
   const { t } = useTranslation();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/40" />
       <DialogPrimitive.Content
+        onCloseAutoFocus={onCloseAutoFocus}
         className={cn(
           'fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(520px,92vw)] -translate-x-1/2 -translate-y-1/2',
           'flex-col rounded-lg border border-border bg-surface text-foreground shadow-xl',

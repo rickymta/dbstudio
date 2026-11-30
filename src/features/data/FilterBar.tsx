@@ -1,3 +1,4 @@
+import { FilterColumnPicker } from './FilterColumnPicker';
 import { GridActions } from './GridActions';
 import { ChevronDown, ChevronUp, Filter, Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +36,7 @@ export function FilterBar({ tabId, model }: FilterBarProps) {
   const draft = ui.draft;
   const setDraft = (next: FilterDraft) => patchUi({ draft: next });
 
-  const columnOptions = model.columns.map((c) => ({ value: c.name, label: c.name }));
+  const columnOptions = model.columns.map((c) => c.name);
   const opOptions = FILTER_OPS.map((op) => ({ value: op, label: t(`filterOp.${op}`) }));
   const dirty = JSON.stringify(buildApplied(draft)) !== JSON.stringify(model.applied);
   const active = isFilterActive(model.applied);
@@ -176,13 +177,10 @@ export function FilterBar({ tabId, model }: FilterBarProps) {
               onCheckedChange={(c) => updateRow(r.id, { enabled: c === true })}
             />
             <div className="w-44 max-w-full">
-              <Select
-                aria-label={t('filter.column')}
-                value={r.column || undefined}
-                placeholder={t('filter.noColumns')}
-                options={columnOptions}
+              <FilterColumnPicker
+                columns={columnOptions}
+                value={r.column}
                 onValueChange={(column) => updateRow(r.id, { column })}
-                className="text-xs"
               />
             </div>
             <div className="w-40 max-w-full">

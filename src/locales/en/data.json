@@ -20,6 +20,8 @@
     "in": "in list"
   },
   "filter": {
+    "searchColumns": "Search columns",
+    "noMatchingColumns": "No matching columns",
     "toggle": "Filter",
     "add": "Add condition",
     "remove": "Remove condition",
@@ -44,6 +46,7 @@
     "expand": "Expand filters"
   },
   "grid": {
+    "recordTitle": "Row {{number}}",
     "rowNumber": "Row",
     "sortAsc": "Sorted ascending",
     "sortDesc": "Sorted descending",

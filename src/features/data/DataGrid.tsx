@@ -7,6 +7,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -46,6 +47,8 @@ import {
 } from './columnLayout';
 import type { TimestampDisplay } from './timestamp';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Dialog, DialogContent } from '@/components/ui/Dialog';
+import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { confirmDialog } from '@/components/ui/confirm';
 import {
@@ -128,6 +131,11 @@ export function DataGrid({ tabId, model, layoutKey, timestamp = 'utc' }: DataGri
   const { t } = useTranslation('data');
   useGridVersion(model);
   const [ui, patchUi] = useTabUi(tabId);
+  const [record, setRecord] = useState<{
+    number: number;
+    fields: { name: string; text: string }[];
+  } | null>(null);
+  const [recordQuery, setRecordQuery] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const ratioRef = useRef(1);
   // Ratio / max scrollTop the DOM was last laid out with (null until the grid first mounts).
@@ -410,6 +418,40 @@ export function DataGrid({ tabId, model, layoutKey, timestamp = 'utc' }: DataGri
     if (session.editing) return; // the cell editor owns the keyboard
     const nCols = displayOrder.length;
     if (rowCount === 0 || nCols === 0) return;
+    if (
+      e.key === 'Tab' &&
+      !e.shiftKey &&
+      !e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      e.target === e.currentTarget &&
+      selection &&
+      selection.row < rowCount
+    ) {
+      const row = loadedAt(selection.row);
+      const insert = insertAt(selection.row);
+      const key = row && hasKeyed && keyColumns && extractKey(row, columns, keyColumns);
+      const update = key ? pending.updates[rowKeyString(key)] : undefined;
+      e.preventDefault();
+      setRecordQuery('');
+      setRecord({
+        number: selection.row + 1,
+        fields: columns.map((column, index) => {
+          const edit = insert?.cells[column.name] ?? update?.cells[column.name];
+          const value = edit ? editDisplayValue(edit, column.valueKind) : row?.[index];
+          return {
+            name: column.name,
+            text:
+              value?.t === 'null'
+                ? formatCell(value).text
+                : value
+                  ? valueToText(value, timestamp)
+                  : t('edit.default'),
+          };
+        }),
+      });
+      return;
+    }
     if (editMode && selection) {
       if (e.key === 'F2' || e.key === 'Enter') {
         e.preventDefault();
@@ -706,8 +748,66 @@ export function DataGrid({ tabId, model, layoutKey, timestamp = 'utc' }: DataGri
     );
   };
 
+  const recordFields = record?.fields.filter(({ name }) =>
+    name.toLowerCase().includes(recordQuery.trim().toLowerCase()),
+  );
+
   return (
     <div className="relative min-h-0 flex-1">
+      {record && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setRecord(null);
+          }}
+        >
+          <DialogContent
+            title={t('grid.recordTitle', { number: record.number })}
+            className="w-[min(760px,92vw)]"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              scrollRef.current?.focus({ preventScroll: true });
+            }}
+          >
+            <Input
+              aria-label={t('filter.searchColumns')}
+              placeholder={t('filter.searchColumns')}
+              value={recordQuery}
+              onChange={(event) => setRecordQuery(event.target.value)}
+            />
+            {recordFields?.length ? (
+              <table className="mt-3 w-full table-fixed text-left text-xs">
+                <thead className="bg-surface-muted">
+                  <tr>
+                    <th scope="col" className="w-2/5 px-2 py-2">
+                      {t('filter.column')}
+                    </th>
+                    <th scope="col" className="px-2 py-2">
+                      {t('filter.value')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recordFields.map(({ name, text }) => (
+                    <tr key={name} className="border-b border-border">
+                      <th scope="row" className="wrap-anywhere px-2 py-2 align-top font-medium">
+                        {name}
+                      </th>
+                      <td className="wrap-anywhere whitespace-pre-wrap px-2 py-2 align-top font-mono">
+                        {text}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p role="status" className="py-3 text-xs text-muted-foreground">
+                {t('filter.noMatchingColumns')}
+              </p>
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
       <div
         ref={scrollRef}
         role="grid"

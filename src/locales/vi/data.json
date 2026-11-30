@@ -20,6 +20,8 @@
     "in": "trong danh sách"
   },
   "filter": {
+    "searchColumns": "Tìm tên cột",
+    "noMatchingColumns": "Không tìm thấy cột phù hợp",
     "toggle": "Lọc",
     "add": "Thêm điều kiện",
     "remove": "Xoá điều kiện",
@@ -44,6 +46,7 @@
     "expand": "Mở bộ lọc"
   },
   "grid": {
+    "recordTitle": "Dòng {{number}}",
     "rowNumber": "Dòng",
     "sortAsc": "Sắp xếp tăng dần",
     "sortDesc": "Sắp xếp giảm dần",
